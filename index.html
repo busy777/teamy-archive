@@ -197,17 +197,18 @@ td.title-cell .sub-row{justify-content:flex-start;text-align:left}
       <div aria-label="内容类型筛选" class="quick-filters" id="quickFilters">
         <button class="chip active" data-cat="all" type="button">全部</button>
         <button class="chip" data-cat="youtube" type="button">YouTube</button>
+        <button class="chip" data-cat="twitter" type="button">推特</button>
+        <button class="chip" data-cat="tiktok" type="button">TikTok</button>
+        <button class="chip" data-cat="nico" type="button">niconico</button>
+        <button class="chip" data-cat="offline" type="button">线下活动</button>
         <button class="chip" data-cat="short" type="button">短视频</button>
         <button class="chip" data-cat="live" type="button">直播</button>
+        <button class="chip" data-cat="radio" type="button">广播</button>
         <button class="chip" data-cat="member" type="button">会员限定</button>
+        <button class="chip" data-cat="guest" type="button">嘉宾</button>
+        <button class="chip" data-cat="cameo" type="button">客串出演</button>
         <button class="chip" data-cat="raw" type="button">生肉</button>
         <button class="chip" data-cat="sub" type="button">熟肉</button>
-        <button class="chip" data-cat="radio" type="button">广播</button>
-        <button class="chip" data-cat="twitter" type="button">推特</button>
-        <button class="chip" data-cat="nico" type="button">niconico</button>
-        <button class="chip" data-cat="tiktok" type="button">TikTok</button>
-        <button class="chip" data-cat="offline" type="button">线下活动</button>
-        <button class="chip" data-cat="guest" type="button">嘉宾</button>
         <button class="chip" data-cat="fav" type="button">收藏</button>
         <button class="chip" data-cat="seen" type="button">已看</button>
       </div>
@@ -263,6 +264,7 @@ function matchCat(x,cat){
   if(cat === "tiktok") return has(x,"TikTok");
   if(cat === "offline") return has(x,"线下活动");
   if(cat === "guest") return !!x.g;
+  if(cat === "cameo") return has(x,"客串出演");
   if(cat === "fav") return favSet.has(x.url);
   if(cat === "seen") return seenSet.has(x.url);
   return true;
@@ -373,9 +375,9 @@ function rowHTML(x){
   const meta=`<div class="row-meta">${esc(x.tags.length?x.tags.join(" / "):"普通视频")}${x.dur?" · "+esc(x.dur):""}</div>`;
   return `<tr class="${seenSet.has(x.url)?"is-seen":""}"><td class="row-no">${String(x.n).padStart(4,"0")}</td><td class="date">${esc(x.d)}</td><td class="title-cell">${thumbHTML(x)?`<div class="title-wrap">${thumbHTML(x)}<div class="title-main"><div class="title-line"><a class="cn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.zh)}</a></div><div class="ja">${esc(x.ja)}</div>${meta}</div></div>`:`<div class="title-line"><a class="cn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.zh)}</a></div><div class="ja">${esc(x.ja)}</div>${meta}`}${mediaLinksHTML(x)}${x.note?`<div class="ext-note">${esc(x.note)}</div>`:""}</td><td class="tags-cell"><div class="tags">${tags}</div></td><td class="col-guest${x.g?" guest":""}">${x.g?esc(x.g):""}</td><td class="duration">${esc(x.dur)||'<span class="empty-dash">—</span>'}</td><td class="link-cell"><div class="row-actions"><button type="button" class="mark-btn fav-btn${favSet.has(x.url)?" on":""}" data-key="${esc(x.url)}" aria-pressed="${favSet.has(x.url)}" aria-label="收藏：${esc(x.zh)}" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button><button type="button" class="mark-btn seen-btn${seenSet.has(x.url)?" on":""}" data-key="${esc(x.url)}" aria-pressed="${seenSet.has(x.url)}" aria-label="已看：${esc(x.zh)}" title="已看"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="copy-link" data-url="${esc(x.url)}" aria-label="复制链接：${esc(x.zh)}" title="复制链接"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div></td></tr>`;
 }
-const CAT_LABELS={all:"全部",youtube:"YouTube",short:"短视频",live:"直播",member:"会员限定",raw:"生肉",sub:"熟肉",radio:"广播",twitter:"推特",nico:"niconico",tiktok:"TikTok",offline:"线下活动",guest:"嘉宾",fav:"收藏",seen:"已看"};
+const CAT_LABELS={all:"全部",youtube:"YouTube",short:"短视频",live:"直播",member:"会员限定",raw:"生肉",sub:"熟肉",radio:"广播",twitter:"推特",nico:"niconico",tiktok:"TikTok",offline:"线下活动",guest:"嘉宾",cameo:"客串出演",fav:"收藏",seen:"已看"};
 const CAT_POS_LABELS={raw:"有生肉",sub:"有熟肉",guest:"有嘉宾"};
-const CAT_NEG_LABELS={youtube:"非YouTube",short:"非短视频",live:"非直播",member:"非会员限定",raw:"无生肉",sub:"无熟肉",radio:"非广播",twitter:"非推特",nico:"非niconico",tiktok:"非TikTok",offline:"非线下活动",guest:"无嘉宾",fav:"未收藏",seen:"未看"};
+const CAT_NEG_LABELS={youtube:"非YouTube",short:"非短视频",live:"非直播",member:"非会员限定",raw:"无生肉",sub:"无熟肉",radio:"非广播",twitter:"非推特",nico:"非niconico",tiktok:"非TikTok",offline:"非线下活动",guest:"无嘉宾",cameo:"非客串",fav:"未收藏",seen:"未看"};
 function describeFilters(){
   const parts=[];
   if(state.year!=="all")parts.push(state.year+" 年");
