@@ -135,6 +135,18 @@ tr.is-seen .ja{opacity:.75}
 @media(min-width:681px) and (max-width:1100px){.col-link{width:96px}}
 @media(max-width:680px){.mark-btn{width:34px;height:38px;background:#f7f5f1;color:#697386}.mark-btn svg{width:17px;height:17px}.row-actions{gap:4px}}
 </style>
+<style>
+/* 封面缩略图（最开始版）：仅YouTube条目，无封面保持原样 */
+.title-wrap{display:flex;gap:12px;align-items:flex-start}
+.title-main{min-width:0;flex:1}
+.thumb{display:block;width:120px;height:68px;border-radius:10px;overflow:hidden;background:#f1f2f4;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+td.title-cell .sub-row{justify-content:flex-start;text-align:left}
+@media(max-width:760px){
+ .thumb{width:96px;height:54px;border-radius:8px}
+ .title-wrap{gap:10px}
+}
+</style>
 </head>
 <body data-page-node-id="iIQup5YMuOywxHyY6hQcPJ">
 <header data-page-node-id="IJfPyqtJ5M69BD5NWMQBqQ" class="site-header">
@@ -299,9 +311,15 @@ function mediaLinksHTML(x){
   }).join("");
   return `<div class="sub-row"><span class="sub-caption">B站</span>${raw}${sub}</div>${ttRow}`;
 }
+function thumbHTML(x){
+  if((x.tags||[]).some(t=>t==="原视频私享"||t==="原视频失效"))return "";
+  const m=String(x.url||"").match(/(?:youtube[.]com\/(?:watch[?]v=|shorts\/|live\/)|youtu[.]be\/)([\w-]{6,})/);
+  if(!m)return "";
+  return `<a class="thumb" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="打开：${esc(x.zh)}"><img src="https://i.ytimg.com/vi/${m[1]}/mqdefault.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.thumb').remove()"></a>`;
+}
 function rowHTML(x){
   const tags=x.tags.length?x.tags.map(t=>`<span class="tag ${tagClass(t)}">${esc(t)}</span>`).join(""):'<span class="plain">普通视频</span>';
-  return `<tr class="${seenSet.has(x.url)?"is-seen":""}"><td class="row-no">${String(x.n).padStart(4,"0")}</td><td class="date">${esc(x.d)}</td><td class="title-cell"><div class="title-line"><a class="cn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.zh)}</a></div><div class="ja">${esc(x.ja)}</div>${mediaLinksHTML(x)}${x.note?`<div class="ext-note">${esc(x.note)}</div>`:""}</td><td class="tags-cell"><div class="tags">${tags}</div></td><td class="col-guest${x.g?" guest":""}">${x.g?esc(x.g):""}</td><td class="platform">${esc(x.p)}</td><td class="duration">${esc(x.dur)||'<span class="empty-dash">—</span>'}</td><td class="link-cell"><div class="row-actions"><button type="button" class="mark-btn fav-btn${favSet.has(x.url)?" on":""}" data-key="${esc(x.url)}" aria-pressed="${favSet.has(x.url)}" aria-label="收藏：${esc(x.zh)}" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button><button type="button" class="mark-btn seen-btn${seenSet.has(x.url)?" on":""}" data-key="${esc(x.url)}" aria-pressed="${seenSet.has(x.url)}" aria-label="已看：${esc(x.zh)}" title="已看"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="copy-link" data-url="${esc(x.url)}" aria-label="复制链接：${esc(x.zh)}" title="复制链接"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div></td></tr>`;
+  return `<tr class="${seenSet.has(x.url)?"is-seen":""}"><td class="row-no">${String(x.n).padStart(4,"0")}</td><td class="date">${esc(x.d)}</td><td class="title-cell">${thumbHTML(x)?`<div class="title-wrap">${thumbHTML(x)}<div class="title-main"><div class="title-line"><a class="cn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.zh)}</a></div><div class="ja">${esc(x.ja)}</div></div></div>`:`<div class="title-line"><a class="cn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.zh)}</a></div><div class="ja">${esc(x.ja)}</div>`}${mediaLinksHTML(x)}${x.note?`<div class="ext-note">${esc(x.note)}</div>`:""}</td><td class="tags-cell"><div class="tags">${tags}</div></td><td class="col-guest${x.g?" guest":""}">${x.g?esc(x.g):""}</td><td class="platform">${esc(x.p)}</td><td class="duration">${esc(x.dur)||'<span class="empty-dash">—</span>'}</td><td class="link-cell"><div class="row-actions"><button type="button" class="mark-btn fav-btn${favSet.has(x.url)?" on":""}" data-key="${esc(x.url)}" aria-pressed="${favSet.has(x.url)}" aria-label="收藏：${esc(x.zh)}" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button><button type="button" class="mark-btn seen-btn${seenSet.has(x.url)?" on":""}" data-key="${esc(x.url)}" aria-pressed="${seenSet.has(x.url)}" aria-label="已看：${esc(x.zh)}" title="已看"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="copy-link" data-url="${esc(x.url)}" aria-label="复制链接：${esc(x.zh)}" title="复制链接"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div></td></tr>`;
 }
 const CAT_LABELS={all:"全部",normal:"普通视频",short:"短视频",live:"直播回放",member:"会员限定",raw:"有生肉",sub:"有熟肉",radio:"文字记录广播",twitter:"Twitter 小视频",nico:"niconico 直播",tiktok:"TikTok 小视频",offline:"线下活动",fav:"收藏",seen:"已看"};
 function describeFilters(){
