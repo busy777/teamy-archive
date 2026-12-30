@@ -401,14 +401,22 @@ function render(){
   $("clearSearch").classList.toggle("visible",!!$("search").value);
   renderPages(pages);
 }
+const desktopPages=window.matchMedia("(min-width:681px)");
 function pageList(current,total){
   if(total<=7)return Array.from({length:total},(_,i)=>i+1);
-  const set=new Set([1,total,current-1,current,current+1]);
-  if(current<=3){set.add(2);set.add(3);set.add(4)}
-  if(current>=total-2){set.add(total-1);set.add(total-2);set.add(total-3)}
+  let set;
+  if(desktopPages.matches){
+    const start=Math.max(1,Math.min(current-2,total-4));
+    set=new Set([1,total,start,start+1,start+2,start+3,start+4]);
+  }else{
+    set=new Set([1,total,current-1,current,current+1]);
+    if(current<=3){set.add(2);set.add(3);set.add(4)}
+    if(current>=total-2){set.add(total-1);set.add(total-2);set.add(total-3)}
+  }
   const arr=[...set].filter(n=>n>=1&&n<=total).sort((a,b)=>a-b),out=[];
   arr.forEach((n,i)=>{if(i&&n-arr[i-1]>1)out.push("…");out.push(n)});return out;
 }
+desktopPages.addEventListener("change",()=>renderPages(Math.max(1,Math.ceil(filtered.length/state.size))));
 function renderPages(total){
   const container=$("pages");container.innerHTML="";
   const add=(label,page,disabled=false,active=false)=>{const b=document.createElement("button");b.type="button";b.className="page-btn"+(active?" active":"");b.textContent=label;b.disabled=disabled;b.dataset.page=page;b.setAttribute("aria-label",label==="‹"?"上一页":label==="›"?"下一页":"第 "+label+" 页");if(active)b.setAttribute("aria-current","page");b.addEventListener("click",()=>{state.page=page;render();document.querySelector(".list-toolbar").scrollIntoView({behavior:"smooth",block:"start"});const nb=[...container.querySelectorAll(".page-btn")].find(n=>n.textContent===String(label))||container.querySelector(".page-btn.active");if(nb)nb.focus({preventScroll:true})});container.appendChild(b)};
