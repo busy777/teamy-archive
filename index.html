@@ -122,6 +122,18 @@ dialog{max-height:calc(100dvh - 32px);overflow:auto;border-radius:16px}
 .channel-banner{display:block;width:100%;height:auto;border-radius:var(--radius);box-shadow:var(--shadow)}
 @media(max-width:640px){.brand-avatar{width:36px;height:36px}.brand-text strong{font-size:13px}.hero-banner{padding:16px 0 14px}.channel-banner{aspect-ratio:3.8/1;object-fit:cover;object-position:center;border-radius:14px}}
 @media print{.site-header,.year-panel,.filter-card,.pagination,.to-top,.header-actions,.keyboard-hint{display:none!important}.container{width:100%}.hero{padding:15px 0}.stats{box-shadow:none}.table-shell{box-shadow:none}.table-scroll{overflow:visible}table{min-width:0;font-size:10px}body{background:white}}
+.row-actions{display:flex;gap:2px;justify-content:flex-end}
+.mark-btn{display:grid;place-items:center;width:28px;height:28px;border:0;background:transparent;border-radius:8px;color:#8c93a0;transition:.15s;padding:0}
+.mark-btn:hover{background:var(--accent-soft);color:var(--accent-dark)}
+.mark-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fav-btn.on{color:var(--accent-dark);background:var(--accent-soft)}
+.fav-btn.on svg{fill:currentColor}
+.seen-btn.on{color:#397851;background:#e9f5ed}
+tr.is-seen .cn{opacity:.55}
+tr.is-seen .ja{opacity:.75}
+.col-link{width:104px}
+@media(min-width:681px) and (max-width:1100px){.col-link{width:96px}}
+@media(max-width:680px){.mark-btn{width:34px;height:38px;background:#f7f5f1;color:#697386}.mark-btn svg{width:17px;height:17px}.row-actions{gap:4px}}
 </style>
 </head>
 <body data-page-node-id="iIQup5YMuOywxHyY6hQcPJ">
@@ -163,6 +175,8 @@ dialog{max-height:calc(100dvh - 32px);overflow:auto;border-radius:16px}
         <button data-page-node-id="tu37by1YD8UnAu6GKiju8h" class="chip" data-cat="nico" type="button"><!--pnid:AJuvOYWI2PrerC7HFaFi2I-->niconico 直播</button>
         <button class="chip" data-cat="tiktok" type="button">TikTok 小视频</button>
         <button class="chip" data-cat="offline" type="button">线下活动</button>
+        <button class="chip" data-cat="fav" type="button">收藏</button>
+        <button class="chip" data-cat="seen" type="button">已看</button>
       </div>
       <div data-page-node-id="rz4FCHqGwpCriMxg9vyzp0" class="advanced">
         <div data-page-node-id="ODjACk1duKYpMNPAflTxR4" class="field"><label data-page-node-id="70F4q6L05fpdtANxjoBsYj" for="platform"><!--pnid:WQQJwnJFcx880f9tFF9n3u-->平台</label><select data-page-node-id="LC7EUtdsg0BHfkjKWZ7cOu" id="platform"><option data-page-node-id="f3hnznVKDBTSDQ6UdaGNlE" value="all"><!--pnid:MbyjHjHI3ZLIJBDUFByLxj-->全部平台</option><option data-page-node-id="fm9736cDsmtZxklevlWy2p" value="YouTube"><!--pnid:5bMCAFfwZgSEoJjp4fo7wK-->YouTube</option><option data-page-node-id="2BEBBGRabkEpEyzrYweAk3" value="X"><!--pnid:ILEuoTRHnEsLZm8ywBoUeG-->X / Twitter</option><option data-page-node-id="Mk1cWAkZzX9mhYOjkC2fpZ" value="niconico"><!--pnid:anWIAKEnEoFQiKD0K0AN1l-->niconico</option><option value="TikTok">TikTok</option><option value="线下">线下活动</option><option value="B站">B站</option></select></div>
@@ -196,6 +210,10 @@ const years = [...new Set(DATA.map(x => x.d.slice(0,4)))];
 const has = (x,tag) => x.tags.includes(tag);
 const countBy = fn => DATA.filter(fn).length;
 const catCount = cat => countBy(x => matchCat(x,cat));
+const loadMarks = key => {try{return new Set(JSON.parse(localStorage.getItem(key)||"[]"))}catch(e){return new Set()}};
+const favSet = loadMarks("teamy-fav-v1"), seenSet = loadMarks("teamy-seen-v1");
+const saveMarks = () => {try{localStorage.setItem("teamy-fav-v1",JSON.stringify([...favSet]));localStorage.setItem("teamy-seen-v1",JSON.stringify([...seenSet]))}catch(e){}};
+function updateMarkCounts(){document.querySelectorAll("[data-cat='fav'] .chip-count,[data-cat='seen'] .chip-count").forEach(sp=>{sp.textContent=catCount(sp.closest("[data-cat]").dataset.cat)})}
 function matchCat(x,cat){
   if(cat === "all") return true;
   if(cat === "normal") return x.p === "YouTube" && x.tags.length === 0;
@@ -209,6 +227,8 @@ function matchCat(x,cat){
   if(cat === "nico") return x.p === "niconico";
   if(cat === "tiktok") return x.p === "TikTok" || (x.tt && x.tt.length > 0);
   if(cat === "offline") return has(x,"线下活动");
+  if(cat === "fav") return favSet.has(x.url);
+  if(cat === "seen") return seenSet.has(x.url);
   return true;
 }
 function initStats(){
@@ -228,7 +248,7 @@ function initStats(){
   $("aboutRange").textContent = `${firstDate} 至 ${lastDate}`;
   document.querySelectorAll("[data-cat]").forEach(btn=>{
     const n = catCount(btn.dataset.cat);
-    const span = document.createElement("span"); span.textContent = n; btn.appendChild(span);
+    const span = document.createElement("span"); span.className = "chip-count"; span.textContent = n; btn.appendChild(span);
   });
   const max = Math.max(...years.map(y=>countBy(x=>x.d.startsWith(y))));
   $("years").innerHTML = years.map(y=>{const n=countBy(x=>x.d.startsWith(y));return `<button class="year-row" data-year="${y}" type="button" aria-label="筛选 ${y} 年，共 ${n} 条"><span class="year-track"><span class="year-bar" style="height:${Math.max(5,n/max*100)}%"></span></span><span class="year-name">${y}</span><span class="year-count">${n} 条</span></button>`}).join("");
@@ -281,9 +301,9 @@ function mediaLinksHTML(x){
 }
 function rowHTML(x){
   const tags=x.tags.length?x.tags.map(t=>`<span class="tag ${tagClass(t)}">${esc(t)}</span>`).join(""):'<span class="plain">普通视频</span>';
-  return `<tr><td class="row-no">${String(x.n).padStart(4,"0")}</td><td class="date">${esc(x.d)}</td><td class="title-cell"><div class="title-line"><a class="cn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.zh)}</a></div><div class="ja">${esc(x.ja)}</div>${mediaLinksHTML(x)}${x.note?`<div class="ext-note">${esc(x.note)}</div>`:""}</td><td class="tags-cell"><div class="tags">${tags}</div></td><td class="col-guest${x.g?" guest":""}">${x.g?esc(x.g):""}</td><td class="platform">${esc(x.p)}</td><td class="duration">${esc(x.dur)||'<span class="empty-dash">—</span>'}</td><td class="link-cell"><button type="button" class="copy-link" data-url="${esc(x.url)}" aria-label="复制链接：${esc(x.zh)}" title="复制链接"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></td></tr>`;
+  return `<tr class="${seenSet.has(x.url)?"is-seen":""}"><td class="row-no">${String(x.n).padStart(4,"0")}</td><td class="date">${esc(x.d)}</td><td class="title-cell"><div class="title-line"><a class="cn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.zh)}</a></div><div class="ja">${esc(x.ja)}</div>${mediaLinksHTML(x)}${x.note?`<div class="ext-note">${esc(x.note)}</div>`:""}</td><td class="tags-cell"><div class="tags">${tags}</div></td><td class="col-guest${x.g?" guest":""}">${x.g?esc(x.g):""}</td><td class="platform">${esc(x.p)}</td><td class="duration">${esc(x.dur)||'<span class="empty-dash">—</span>'}</td><td class="link-cell"><div class="row-actions"><button type="button" class="mark-btn fav-btn${favSet.has(x.url)?" on":""}" data-key="${esc(x.url)}" aria-pressed="${favSet.has(x.url)}" aria-label="收藏：${esc(x.zh)}" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button><button type="button" class="mark-btn seen-btn${seenSet.has(x.url)?" on":""}" data-key="${esc(x.url)}" aria-pressed="${seenSet.has(x.url)}" aria-label="已看：${esc(x.zh)}" title="已看"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="copy-link" data-url="${esc(x.url)}" aria-label="复制链接：${esc(x.zh)}" title="复制链接"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div></td></tr>`;
 }
-const CAT_LABELS={all:"全部",normal:"普通视频",short:"短视频",live:"直播回放",member:"会员限定",raw:"有生肉",sub:"有熟肉",radio:"文字记录广播",twitter:"Twitter 小视频",nico:"niconico 直播",tiktok:"TikTok 小视频",offline:"线下活动"};
+const CAT_LABELS={all:"全部",normal:"普通视频",short:"短视频",live:"直播回放",member:"会员限定",raw:"有生肉",sub:"有熟肉",radio:"文字记录广播",twitter:"Twitter 小视频",nico:"niconico 直播",tiktok:"TikTok 小视频",offline:"线下活动",fav:"收藏",seen:"已看"};
 function describeFilters(){
   const parts=[];
   if(state.year!=="all")parts.push(state.year+" 年");
@@ -335,9 +355,9 @@ $("pageSize").addEventListener("change",e=>{state.size=Number(e.target.value);st
 document.querySelectorAll("[data-cat]").forEach(btn=>btn.addEventListener("click",()=>{state.cat=btn.dataset.cat;state.page=1;render()}));
 $("resetBtn").addEventListener("click",reset);
 $("exportBtn").addEventListener("click",()=>{
-  const header=["序号","日期","中文标题","译名来源","原标题（日文）","嘉宾","标注","平台","时长","链接","B站生肉链接","B站熟肉链接","TikTok链接","备注"];
+  const header=["序号","日期","中文标题","译名来源","原标题（日文）","嘉宾","标注","平台","时长","链接","B站生肉链接","B站熟肉链接","TikTok链接","备注","收藏","已看"];
   const quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const lines=[header,...filtered.map(x=>[x.n,x.d,x.zh,x.src,x.ja,x.g,x.tags.join(" / "),x.p,x.dur,x.url,x.raw.map(s=>s.url).join(" | "),x.sub.map(s=>s.url).join(" | "),(x.tt||[]).map(s=>s.url).join(" | "),x.note])].map(r=>r.map(quote).join(","));
+  const lines=[header,...filtered.map(x=>[x.n,x.d,x.zh,x.src,x.ja,x.g,x.tags.join(" / "),x.p,x.dur,x.url,x.raw.map(s=>s.url).join(" | "),x.sub.map(s=>s.url).join(" | "),(x.tt||[]).map(s=>s.url).join(" | "),x.note,favSet.has(x.url)?"是":"否",seenSet.has(x.url)?"是":"否"])].map(r=>r.map(quote).join(","));
   const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download=`TeamY_筛选结果_${filtered.length}条.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
@@ -352,6 +372,18 @@ async function copyText(text){
   try{if(!document.execCommand("copy"))throw new Error("copy failed")}finally{ta.remove()}
 }
 $("tbody").addEventListener("click",async e=>{
+  const mark=e.target.closest(".mark-btn");
+  if(mark){
+    const isFav=mark.classList.contains("fav-btn"),set=isFav?favSet:seenSet,key=mark.dataset.key;
+    const on=!set.has(key);
+    if(on)set.add(key);else set.delete(key);
+    saveMarks();updateMarkCounts();
+    mark.classList.toggle("on",on);mark.setAttribute("aria-pressed",on);
+    if(!isFav)mark.closest("tr").classList.toggle("is-seen",on);
+    showCopyToast(isFav?(on?"已收藏":"取消收藏"):(on?"已标记已看":"取消已看"));
+    if((state.cat==="fav"&&isFav&&!on)||(state.cat==="seen"&&!isFav&&!on))render();
+    return;
+  }
   const btn=e.target.closest(".copy-link");if(!btn)return;
   const icon=btn.innerHTML;
   try{
