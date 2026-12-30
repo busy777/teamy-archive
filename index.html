@@ -288,20 +288,28 @@ function animateNumber(el,target){
   function tick(now){const p=Math.min(1,(now-start)/duration);el.textContent=Math.round(target*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(tick)}requestAnimationFrame(tick);
 }
 const searchCache = new WeakMap();
-function searchText(x){
-  let t = searchCache.get(x);
-  if(!t){ t = [x.s,x.zh,x.ja,x.g,(x.tags||[]).join(" "),x.note,x.p,x.d,"#"+x.n,x.url,x.raw.map(s=>s.url).join(" "),x.sub.map(s=>s.url).join(" "),(x.tt||[]).map(s=>s.url).join(" ")].join(" ").normalize("NFKC").toLowerCase();
-    if(t.includes("あいみん")||t.includes("爱美")) t += " 愛美 あいみん 爱美";
-    if(t.includes("みころん")||t.includes("佐々木未来")) t += " 佐々木未来 佐佐木未来 みころん";
-    if(t.includes("あやさ")||t.includes("伊藤彩沙")) t += " 伊藤彩沙 あやさ";
-    searchCache.set(x,t); }
+function addMemberAliases(t){
+  if(t.includes("あいみん")||t.includes("爱美")) t += " 愛美 あいみん 爱美";
+  if(t.includes("みころん")||t.includes("佐々木未来")) t += " 佐々木未来 佐佐木未来 みころん";
+  if(t.includes("あやさ")||t.includes("伊藤彩沙")) t += " 伊藤彩沙 あやさ";
   return t;
+}
+function searchText(x,contentOnly){
+  let entry = searchCache.get(x);
+  if(!entry){
+    const content = addMemberAliases([x.zh,x.ja,x.g,(x.tags||[]).join(" "),x.note,x.p,x.d,"#"+x.n].join(" ").normalize("NFKC").toLowerCase());
+    const full = addMemberAliases([x.s,x.zh,x.ja,x.g,(x.tags||[]).join(" "),x.note,x.p,x.d,"#"+x.n,x.url,x.raw.map(s=>s.url).join(" "),x.sub.map(s=>s.url).join(" "),(x.tt||[]).map(s=>s.url).join(" ")].join(" ").normalize("NFKC").toLowerCase());
+    entry = {content,full};
+    searchCache.set(x,entry);
+  }
+  return contentOnly ? entry.content : entry.full;
 }
 function termMatch(x,t){
   const m = t.match(/^#(\d+)$/);
   if(m) return x.n === parseInt(m[1],10);
   if(/^\d+$/.test(t) && x.n === parseInt(t,10)) return true;
-  return searchText(x).includes(t);
+  // 1–3 letter terms match content only, so short words do not hit random link IDs.
+  return searchText(x,/^[a-z]{1,3}$/.test(t)).includes(t);
 }
 function getFiltered(){
   const terms = state.q ? state.q.split(/\s+/).filter(Boolean) : [];
