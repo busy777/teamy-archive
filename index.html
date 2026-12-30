@@ -280,10 +280,11 @@ function rowHTML(x){
   const tags=x.tags.length?x.tags.map(t=>`<span class="tag ${tagClass(t)}">${esc(t)}</span>`).join(""):'<span class="plain">普通视频</span>';
   return `<tr><td class="row-no">${String(x.n).padStart(4,"0")}</td><td class="date">${esc(x.d)}</td><td class="title-cell"><div class="title-line"><a class="cn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.zh)}</a></div><div class="ja">${esc(x.ja)}</div>${mediaLinksHTML(x)}${x.note?`<div class="ext-note">${esc(x.note)}</div>`:""}</td><td class="tags-cell"><div class="tags">${tags}</div></td><td class="col-guest${x.g?" guest":""}">${x.g?esc(x.g):""}</td><td class="platform">${esc(x.p)}</td><td class="duration">${esc(x.dur)||'<span class="empty-dash">—</span>'}</td><td class="link-cell"><button type="button" class="copy-link" data-url="${esc(x.url)}" aria-label="复制链接：${esc(x.zh)}" title="复制链接"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></td></tr>`;
 }
+const CAT_LABELS={all:"全部",normal:"普通视频",short:"短视频",live:"直播回放",member:"会员限定",raw:"有生肉",sub:"有熟肉",radio:"文字记录广播",twitter:"Twitter 小视频",nico:"niconico 直播",tiktok:"TikTok 小视频",offline:"线下活动"};
 function describeFilters(){
   const parts=[];
   if(state.year!=="all")parts.push(state.year+" 年");
-  if(state.cat!=="all")parts.push(document.querySelector(`[data-cat="${state.cat}"]`).childNodes[0].textContent.trim());
+  if(state.cat!=="all")parts.push(CAT_LABELS[state.cat]||state.cat);
   if(state.platform!=="all")parts.push(state.platform==="X"?"X / Twitter":state.platform);
   if(state.guest!=="all")parts.push(state.guest==="yes"?"有嘉宾":"无嘉宾");
   if(state.q)parts.push(`“${state.q}”`);
