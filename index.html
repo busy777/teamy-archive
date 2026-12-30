@@ -187,14 +187,14 @@ td.title-cell .sub-row{justify-content:flex-start;text-align:left}
         <button data-page-node-id="wNmIC75kaWuz3XZn3W6eeD" class="chip" data-cat="short" type="button"><!--pnid:MNdDmrcFExC40TrasP0jjQ-->短视频</button>
         <button data-page-node-id="zuv9Sl9HlDekdEL4VDjDkS" class="chip" data-cat="live" type="button"><!--pnid:eViQajWzuriEoqbPgKoBD9-->直播</button>
         <button data-page-node-id="Ty3p9plxlFSHMO6FCCTdkn" class="chip" data-cat="member" type="button"><!--pnid:LMHKZRVPG5J9wmUr12WZJ4-->会员限定</button>
-        <button data-page-node-id="stbmZx49UuTwwrQsTy6z3m" class="chip" data-cat="raw" type="button"><!--pnid:61NAGgHC7cCEYGymg1YcVr-->有生肉</button>
-        <button data-page-node-id="uyPMTBOXyLJ40KyaRo5TXE" class="chip" data-cat="sub" type="button"><!--pnid:0ZNCjJ8WresIZsO0ZfWLYf-->有熟肉</button>
+        <button data-page-node-id="stbmZx49UuTwwrQsTy6z3m" class="chip" data-cat="raw" type="button"><!--pnid:61NAGgHC7cCEYGymg1YcVr-->生肉</button>
+        <button data-page-node-id="uyPMTBOXyLJ40KyaRo5TXE" class="chip" data-cat="sub" type="button"><!--pnid:0ZNCjJ8WresIZsO0ZfWLYf-->熟肉</button>
         <button data-page-node-id="bsvW7i9qVgEJK2AHGzsoPd" class="chip" data-cat="radio" type="button"><!--pnid:jhUssQFn7t6XjzA3t6OiKW-->广播</button>
         <button data-page-node-id="Hl9WLchEyqPzMyTSdKlfkh" class="chip" data-cat="twitter" type="button"><!--pnid:dIItZZOHZHyIyVd25LlhXr-->推特</button>
         <button data-page-node-id="tu37by1YD8UnAu6GKiju8h" class="chip" data-cat="nico" type="button"><!--pnid:AJuvOYWI2PrerC7HFaFi2I-->niconico</button>
         <button class="chip" data-cat="tiktok" type="button">TikTok</button>
         <button class="chip" data-cat="offline" type="button">线下活动</button>
-        <button class="chip" data-cat="guest" type="button">有嘉宾</button>
+        <button class="chip" data-cat="guest" type="button">嘉宾</button>
         <button class="chip" data-cat="fav" type="button">收藏</button>
         <button class="chip" data-cat="seen" type="button">已看</button>
       </div>
@@ -330,13 +330,14 @@ function rowHTML(x){
   const tags=x.tags.length?x.tags.map(t=>`<span class="tag ${tagClass(t)}">${esc(t)}</span>`).join(""):'<span class="plain">普通视频</span>';
   return `<tr class="${seenSet.has(x.url)?"is-seen":""}"><td class="row-no">${String(x.n).padStart(4,"0")}</td><td class="date">${esc(x.d)}</td><td class="title-cell">${thumbHTML(x)?`<div class="title-wrap">${thumbHTML(x)}<div class="title-main"><div class="title-line"><a class="cn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.zh)}</a></div><div class="ja">${esc(x.ja)}</div></div></div>`:`<div class="title-line"><a class="cn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.zh)}</a></div><div class="ja">${esc(x.ja)}</div>`}${mediaLinksHTML(x)}${x.note?`<div class="ext-note">${esc(x.note)}</div>`:""}</td><td class="tags-cell"><div class="tags">${tags}</div></td><td class="col-guest${x.g?" guest":""}">${x.g?esc(x.g):""}</td><td class="platform">${esc(x.p)}</td><td class="duration">${esc(x.dur)||'<span class="empty-dash">—</span>'}</td><td class="link-cell"><div class="row-actions"><button type="button" class="mark-btn fav-btn${favSet.has(x.url)?" on":""}" data-key="${esc(x.url)}" aria-pressed="${favSet.has(x.url)}" aria-label="收藏：${esc(x.zh)}" title="收藏"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button><button type="button" class="mark-btn seen-btn${seenSet.has(x.url)?" on":""}" data-key="${esc(x.url)}" aria-pressed="${seenSet.has(x.url)}" aria-label="已看：${esc(x.zh)}" title="已看"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="copy-link" data-url="${esc(x.url)}" aria-label="复制链接：${esc(x.zh)}" title="复制链接"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div></td></tr>`;
 }
-const CAT_LABELS={all:"全部",normal:"普通视频",short:"短视频",live:"直播",member:"会员限定",raw:"有生肉",sub:"有熟肉",radio:"广播",twitter:"推特",nico:"niconico",tiktok:"TikTok",offline:"线下活动",guest:"有嘉宾",fav:"收藏",seen:"已看"};
+const CAT_LABELS={all:"全部",normal:"普通视频",short:"短视频",live:"直播",member:"会员限定",raw:"生肉",sub:"熟肉",radio:"广播",twitter:"推特",nico:"niconico",tiktok:"TikTok",offline:"线下活动",guest:"嘉宾",fav:"收藏",seen:"已看"};
+const CAT_POS_LABELS={raw:"有生肉",sub:"有熟肉",guest:"有嘉宾"};
 const CAT_NEG_LABELS={normal:"非普通视频",short:"非短视频",live:"非直播",member:"非会员限定",raw:"无生肉",sub:"无熟肉",radio:"非广播",twitter:"非推特",nico:"非niconico",tiktok:"非TikTok",offline:"非线下活动",guest:"无嘉宾",fav:"未收藏",seen:"未看"};
 function describeFilters(){
   const parts=[];
   if(state.year!=="all")parts.push(state.year+" 年");
   if(state.from||state.to)parts.push(`${state.from||"最早"} 至 ${state.to||"最晚"}`);
-  if(state.cats.size)parts.push([...state.cats].map(([c,v])=>v>0?(CAT_LABELS[c]||c):(CAT_NEG_LABELS[c]||("非"+c))).join(" + "));
+  if(state.cats.size)parts.push([...state.cats].map(([c,v])=>v>0?(CAT_POS_LABELS[c]||CAT_LABELS[c]||c):(CAT_NEG_LABELS[c]||("非"+c))).join(" + "));
   if(state.q)parts.push(`“${state.q}”`);
   return parts.length?parts.join(" · "):"全部内容";
 }
@@ -353,7 +354,7 @@ function render(){
   $("rangeText").textContent=filtered.length?`显示第 ${start+1}–${Math.min(start+state.size,filtered.length)} 条`:"";
   $("pageInfo").textContent=filtered.length?`第 ${state.page} / ${pages} 页 · 共 ${filtered.length.toLocaleString()} 条`:"没有结果";
   document.querySelectorAll("[data-year]").forEach(btn=>btn.classList.toggle("active",btn.dataset.year===state.year));
-  document.querySelectorAll("[data-cat]").forEach(btn=>{const c=btn.dataset.cat;if(c==="all"){btn.classList.toggle("active",!state.cats.size);btn.setAttribute("aria-pressed",!state.cats.size);return}const v=state.cats.get(c)||0;btn.classList.toggle("active",v===1);btn.classList.toggle("neg",v===-1);btn.setAttribute("aria-pressed",v!==0);const tn=[...btn.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(tn)tn.textContent=v===-1?CAT_NEG_LABELS[c]:CAT_LABELS[c];const sp=btn.querySelector(".chip-count");if(sp)sp.textContent=v===-1?DATA.length-catCount(c):catCount(c)});
+  document.querySelectorAll("[data-cat]").forEach(btn=>{const c=btn.dataset.cat;if(c==="all"){btn.classList.toggle("active",!state.cats.size);btn.setAttribute("aria-pressed",!state.cats.size);return}const v=state.cats.get(c)||0;btn.classList.toggle("active",v===1);btn.classList.toggle("neg",v===-1);btn.setAttribute("aria-pressed",v!==0);const tn=[...btn.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(tn)tn.textContent=v===1?(CAT_POS_LABELS[c]||CAT_LABELS[c]):v===-1?CAT_NEG_LABELS[c]:CAT_LABELS[c];const sp=btn.querySelector(".chip-count");if(sp)sp.textContent=v===-1?DATA.length-catCount(c):catCount(c)});
   $("clearSearch").classList.toggle("visible",!!$("search").value);
   renderPages(pages);
 }
