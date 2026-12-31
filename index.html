@@ -534,7 +534,7 @@ it.innerHTML="<span></span><span class=\"ck\">✓</span>";it.firstChild.textCont
 it.addEventListener("click",()=>{wrap.classList.remove("open");if(sel.value!==o.value){sel.value=o.value;sel.dispatchEvent(new Event("change",{bubbles:true}))}sync()});
 menu.appendChild(it);return{it,value:o.value,text:o.textContent}});
 function sync(){const cur=items.find(x=>x.value===sel.value)||items[0];btn.textContent=cur.text;items.forEach(x=>x.it.classList.toggle("sel",x.value===sel.value))}
-btn.addEventListener("click",e=>{e.stopPropagation();document.querySelectorAll(".dd.open").forEach(d=>{if(d!==wrap)d.classList.remove("open")});wrap.classList.toggle("open")});
+btn.addEventListener("click",e=>{e.stopPropagation();document.querySelectorAll(".dd.open,.dp.open").forEach(d=>{if(d!==wrap)d.classList.remove("open")});wrap.classList.toggle("open")});
 sel.addEventListener("change",sync);sync();return sync}
 const syncSortDD=makeDropdown("sort"),syncSizeDD=makeDropdown("pageSize");
 document.addEventListener("click",()=>document.querySelectorAll(".dd.open,.dp.open").forEach(d=>d.classList.remove("open")));
