@@ -206,7 +206,16 @@ td.title-cell .sub-row{justify-content:flex-start;text-align:left}
 /* B5 全部显示确认 */
 .showall-body{padding:24px}.showall-body h2{margin:0 0 8px;font-size:17px}.showall-body p{margin:0 0 18px;color:#656d7d;font-size:13px;line-height:1.8}.showall-btns{display:flex;gap:10px;justify-content:flex-end}
 </style>
-</head>
+<style>
+.tool-icon{position:absolute;top:50%;transform:translateY(-50%);right:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:#8a929e;cursor:pointer;border-radius:8px}
+.tool-icon:hover{color:#bd3f57}
+.tool-icon:active{transform:translateY(-50%) scale(.92)}
+.tool-icon.on{color:#df5b72}
+.tool-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.search{padding-right:96px!important}
+.clear-search{right:56px!important}
+tr.random-hit{outline:2px solid #df5b72;outline-offset:-2px}
+</style></head>
 <body>
 <header class="site-header">
   <div class="header-inner">
@@ -232,7 +241,7 @@ td.title-cell .sub-row{justify-content:flex-start;text-align:left}
   <section aria-labelledby="archiveTitle" class="archive">
     <div class="archive-head"><div><div class="archive-title"><h2 id="archiveTitle">浏览清单</h2></div></div></div>
     <div class="filter-card">
-      <div class="search-wrap"><svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input aria-label="搜索内容" autocomplete="off" class="search" id="search" placeholder="搜索中日标题、嘉宾、编号、日期…" type="text" inputmode="search" enterkeyhint="search"><button aria-label="清空搜索" class="clear-search" id="clearSearch" type="button">×</button></div>
+      <div class="search-wrap"><svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input aria-label="搜索内容" autocomplete="off" class="search" id="search" placeholder="搜索中日标题、嘉宾、编号、日期…" type="text" inputmode="search" enterkeyhint="search"><button aria-label="清空搜索" class="clear-search" id="clearSearch" type="button">×</button><button aria-label="随机一条" class="tool-icon" id="randomBtn" type="button" title="随机一条"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg></button></div>
       <div aria-label="内容类型筛选" class="quick-filters" id="quickFilters">
         <button class="chip active" data-cat="all" type="button">全部</button>
         <button class="chip" data-cat="youtube" type="button">YouTube</button>
@@ -384,6 +393,7 @@ function termMatch(x,t){
   return searchText(x,contentOnly).includes(t);
 }
 function getFiltered(){
+  if(window.__randomEntry)return [window.__randomEntry];
   const terms = state.q ? state.q.split(/\s+/).filter(Boolean) : [];
   const out = DATA.filter(x => (!terms.length || terms.every(t => termMatch(x,t))) && (state.year==="all" || x.d.startsWith(state.year)) && (!state.from || x.d>=state.from) && (!state.to || x.d<=state.to) && [...state.cats].every(([c,v])=>v>0?matchCat(x,c):!matchCat(x,c)));
   out.sort((a,b)=> state.sort==="asc" ? a.n-b.n : b.n-a.n);
@@ -651,5 +661,15 @@ $("tbody").addEventListener("click",async e=>{
 });
 initStats();render();
 </script>
-</body>
+<script>
+(function(){
+function drawRandom(){const keepPool=window.__randomEntry?window.__randomPool:null;window.__randomEntry=null;let src=keepPool&&keepPool.length?keepPool:(typeof getFiltered==='function'?getFiltered():DATA);if(!src.length){if(typeof reset==='function')reset();src=DATA;}window.__randomPool=src;document.getElementById('randomBtn').classList.add('on');const x=src[Math.floor(Math.random()*src.length)];window.__randomEntry=x;const inp=document.getElementById('search');inp.value=String(x.n).padStart(4,'0');if(typeof render==='function')render();document.getElementById('clearSearch').classList.add('visible');
+setTimeout(()=>{const tr=document.getElementById('tbody').querySelector('tr');if(tr){tr.classList.add('random-hit');tr.scrollIntoView({behavior:'smooth',block:'center'})}},60)}
+document.getElementById('randomBtn').addEventListener('click',drawRandom);
+['dateFrom','dateTo','sort','pageSize'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',()=>{if(window.__randomEntry){window.__randomEntry=null;window.__randomPool=null;document.getElementById('randomBtn').classList.remove('on');document.getElementById('search').value='';setTimeout(()=>{if(typeof render==='function')render()},0)}})});
+document.getElementById('search').addEventListener('input',()=>{if(window.__randomEntry){window.__randomEntry=null;window.__randomPool=null;document.getElementById('randomBtn').classList.remove('on');if(typeof render==='function')render()}});
+document.addEventListener('click',e=>{if(window.__randomEntry&&e.target.closest('[data-cat],[data-year],#resetBtn')){window.__randomEntry=null;window.__randomPool=null;document.getElementById('randomBtn').classList.remove('on');const i=document.getElementById('search');i.value='';setTimeout(()=>{if(typeof render==='function')render()},0)}},true);
+document.getElementById('clearSearch').addEventListener('click',()=>{window.__randomEntry=null;window.__randomPool=null;document.getElementById('randomBtn').classList.remove('on');setTimeout(()=>{if(typeof render==='function')render()},0)});
+})();
+</script></body>
 </html>
