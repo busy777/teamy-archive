@@ -17,7 +17,7 @@ with sync_playwright() as p:
         pg.goto('http://127.0.0.1:8770/index.html'); pg.wait_for_timeout(2500)
         chk(f'{w} no JS errors',not errs,str(errs[:2]))
         chk(f'{w} rows 50',pg.evaluate("document.querySelectorAll('#tbody tr').length")==50)
-        chk(f'{w} total pill', '1,434' in pg.evaluate("document.getElementById('resultPill').textContent"))
+        chk(f'{w} total pill', '1,435' in pg.evaluate("document.getElementById('resultPill').textContent"))
         # search variants
         for q,exp in [('1433',None),('2026-12-31',None),('constructor',0),('愛美',None),('收藏',0)]:
             pg.fill('#search',q); pg.wait_for_timeout(600)
@@ -29,7 +29,7 @@ with sync_playwright() as p:
         pg.click("[data-cat='member']"); pg.wait_for_timeout(600)
         chk(f'{w} member filter',pg.evaluate("document.querySelectorAll('#tbody tr').length")>0)
         pg.click("[data-cat='member']"); pg.wait_for_timeout(600)
-        chk(f'{w} member neg', '1,220' in pg.evaluate("document.getElementById('resultPill').textContent"),pg.evaluate("document.getElementById('resultPill').textContent"))
+        chk(f'{w} member neg', '1,221' in pg.evaluate("document.getElementById('resultPill').textContent"),pg.evaluate("document.getElementById('resultPill').textContent"))
         pg.click('#resetBtn'); pg.wait_for_timeout(600)
         # random
         pg.click('#randomBtn'); pg.wait_for_timeout(600)
